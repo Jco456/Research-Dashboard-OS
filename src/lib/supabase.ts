@@ -1,24 +1,25 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+// Publishable URL + key are safe to embed in frontend code (RLS protects data).
+// Env vars override these when set — useful for local dev or a different Supabase project.
+const DEFAULT_URL = 'https://hwscmclxhackcvbuioqg.supabase.co'
+const DEFAULT_KEY = 'sb_publishable_DILg9tq7xO9JfU0bVMFxpw_FV_ezyQs'
 
-/** True when Vite had both Supabase env vars at build time. */
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || DEFAULT_KEY
+
 export const isSupabaseConfigured = Boolean(url && key)
 
 let client: SupabaseClient | null = null
 
 function getClient(): SupabaseClient {
-  if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured')
-  }
   if (!client) {
-    client = createClient(url!, key!)
+    client = createClient(url, key)
   }
   return client
 }
 
-/** Supabase client — only call after checking `isSupabaseConfigured`. */
+/** Supabase client for browser use (publishable key only). */
 export const supabase = new Proxy({} as SupabaseClient, {
   get(_target, prop) {
     return Reflect.get(getClient(), prop)
