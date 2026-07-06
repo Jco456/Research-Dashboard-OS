@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
+import { ConfigError } from './components/ConfigError'
+import { isSupabaseConfigured } from './lib/supabase'
 import { Layout } from './components/Layout'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
@@ -12,7 +14,7 @@ import { Experiments } from './pages/Experiments'
 import { Journal } from './pages/Journal'
 import { Vision } from './pages/Vision'
 
-export default function App() {
+function AppRoutes() {
   const { session, loading } = useAuth()
 
   if (loading) {
@@ -43,4 +45,12 @@ export default function App() {
       </Route>
     </Routes>
   )
+}
+
+export default function App() {
+  if (!isSupabaseConfigured) {
+    return <ConfigError />
+  }
+
+  return <AppRoutes />
 }
